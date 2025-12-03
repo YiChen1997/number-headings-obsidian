@@ -71,13 +71,28 @@ describe('startAtOrZerothInStyle', () => {
 
 describe('chinese numbering', () => {
   test('makeNumberingString with Chinese tokens', () => {
-    const stack: NumberingToken[] = [
+    let stack: NumberingToken[] = [
       { style: '一', value: '一' },
       { style: '一', value: '二' },
       { style: '一', value: '三' }
     ]
-    const result = makeNumberingString(stack)
-    expect(result).toBe(' 一.二.三')
+    expect(makeNumberingString(stack)).toBe(' 1.2.3')
+
+    stack = [
+      { style: '一', value: '三' },
+    ]
+    expect(makeNumberingString(stack)).toBe(' 三')
+
+    stack = [
+      { style: '一', value: '十三' },
+    ]
+    expect(makeNumberingString(stack)).toBe(' 十三')
+
+    stack = [
+      { style: '一', value: '十三' },
+      { style: '1', value: 13 },
+    ]
+    expect(makeNumberingString(stack)).toBe(' 13.13')
   })
   test('startAtOrZerothInStyle with Chinese literal', () => {
     const result = startAtOrZerothInStyle('三', '一')

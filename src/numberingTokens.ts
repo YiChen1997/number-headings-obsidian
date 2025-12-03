@@ -44,7 +44,7 @@ export function isValidChineseNumberingValueString(s: string): boolean {
   return regex.test(s)
 }
 
-function printableNumberingToken(t: NumberingToken): string {
+function printableNumberingToken(t: NumberingToken, is_top_title: boolean = false): string {
   switch (t.style) {
     case '1':
       return t.value.toString()
@@ -53,6 +53,11 @@ function printableNumberingToken(t: NumberingToken): string {
     case 'I':
       return t.value
     case '一':
+      if (!is_top_title) {
+        // 当is_first为true时，将中文数字转换为阿拉伯数字
+        const arabicValue = chineseToArabic(t.value as string);
+        return arabicValue.toString();
+      }
       return t.value
   }
 }
@@ -213,6 +218,7 @@ export function previousNumberingToken(t: NumberingToken): NumberingToken {
 
 export function makeNumberingString(numberingStack: NumberingToken[]): string {
   let numberingString = ''
+  let length = numberingStack.length
 
   for (let i = 0; i < numberingStack.length; i++) {
     if (i === 0) {
@@ -220,7 +226,11 @@ export function makeNumberingString(numberingStack: NumberingToken[]): string {
     } else {
       numberingString += '.'
     }
-    numberingString += printableNumberingToken(numberingStack[i])
+    numberingString += printableNumberingToken(numberingStack[i], length == 1)
+    // if (length == 1 && numberingStack[i].style === '一')
+    // {
+    //   numberingString += '、'
+    // }
   }
 
   return numberingString

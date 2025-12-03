@@ -194,6 +194,26 @@ class NumberHeadingsPluginSettingTab extends PluginSettingTab {
         }))
 
     new Setting(containerEl)
+      .setName(tr('Style for level 1 headings', '一级标题样式'))
+      .setDesc(tr('Defines the numbering style for level one headings. Valid values are 1 (for numbers) or A (for capital letters) or I (for Roman numerals) or 一 (for Chinese numerals).', '定义第一级标题的编号样式。取值为“1”（数字）、“a”（大写字母）、“I”（罗马数字）、“—”（中文数字）。'))
+      .addText(text => text
+        .setValue(this.plugin.settings.styleLevel1)
+        .onChange(async (value) => {
+          this.plugin.settings.styleLevel1 = value as NumberingStyle
+          await this.plugin.saveSettings()
+        }))
+
+    new Setting(containerEl)
+      .setName(tr('Style for lower level headings (below level 1)', '低级别标题的样式（低于1级）'))
+      .setDesc(tr('Defines the numbering style for headings below level one. Valid values are 1 (for numbers) or A (for capital letters) or I (for Roman numerals) or 一 (for Chinese numerals).', '定义第一级以下标题的编号样式。取值为“1”（数字）、“a”（大写字母）、“I”（罗马数字）、“—”（中文数字）。'))
+      .addText(text => text
+        .setValue(this.plugin.settings.styleLevelOther)
+        .onChange(async (value) => {
+          this.plugin.settings.styleLevelOther = value as NumberingStyle
+          await this.plugin.saveSettings()
+        }))
+
+    new Setting(containerEl)
       .setName(tr('Automatic numbering', '自动编号'))
       .setDesc(tr('Turns on automatic numbering of documents.', '打开文档自动编号。'))
       .addToggle(toggle => toggle

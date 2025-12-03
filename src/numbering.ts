@@ -152,7 +152,15 @@ export const updateHeadingNumbering = (
     const headingHashString = makeHeadingHashString(editor, heading)
     if (headingHashString === undefined) return
     const prefixString = makeNumberingString(numberingStack)
-    replaceRangeEconomically(editor, changes, prefixRange, headingHashString + prefixString + settings.separator + ' ')
+    
+    console.log('level is', level)
+    console.log('heading is', heading.heading)
+    console.log('previousLevel is', previousLevel)
+    console.log('settings.styleLevel1', settings.styleLevel1)
+    if(settings.firstLevel == level && settings.styleLevel1 === '一')
+      replaceRangeEconomically(editor, changes, prefixRange, headingHashString + prefixString + '、')
+    else
+      replaceRangeEconomically(editor, changes, prefixRange, headingHashString + prefixString + settings.separator + ' ')
   }
 
   // Execute the transaction to make all the changes at once
@@ -271,7 +279,7 @@ export const removeHeadingNumbering = (
   const changes: EditorChange[] = []
 
   for (const heading of headings) {
-    const prefixRange = findHeadingPrefixRange(editor, heading, { alphabet: true, roman: true })
+    const prefixRange = findHeadingPrefixRange(editor, heading, { alphabet: true, roman: true, chinese: true })
     if (prefixRange === undefined) return
     const headingHashString = makeHeadingHashString(editor, heading)
     if (headingHashString === undefined) return

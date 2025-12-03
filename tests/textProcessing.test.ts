@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS, NumberHeadingsPluginSettings } from '../src/settingsTypes'
 import { SupportFlags, findRangeInHeaderString, updateSettingsFromFrontMatterFormatPart } from '../src/textProcessing'
 
-const defaultSupportFlags: SupportFlags = { alphabet: true, roman: true }
+const defaultSupportFlags: SupportFlags = { alphabet: true, roman: true, chinese: false }
 
 describe('heading prefix range finding', () => {
   test('basic', () => {
@@ -30,11 +30,11 @@ describe('heading prefix range finding', () => {
     expect(findRangeInHeaderString('# XXI.67.C - Foo bar', 42, defaultSupportFlags)?.to.ch).toBe(13)
   })
   test('do not support roman', () => {
-    expect(findRangeInHeaderString('# I am the very model', 42, { roman: false, alphabet: true })?.to.ch).toBe(4)
-    expect(findRangeInHeaderString('# I am the very model', 42, { roman: false, alphabet: false })?.to.ch).toBe(2)
-    expect(findRangeInHeaderString('# I am the very model', 42, { roman: true, alphabet: true })?.to.ch).toBe(4)
-    expect(findRangeInHeaderString('# XV am the very model', 42, { roman: true, alphabet: true })?.to.ch).toBe(5)
-    expect(findRangeInHeaderString('# XV am the very model', 42, { roman: false, alphabet: true })?.to.ch).toBe(2)
+    expect(findRangeInHeaderString('# I am the very model', 42, { roman: false, alphabet: true, chinese: false })?.to.ch).toBe(4)
+    expect(findRangeInHeaderString('# I am the very model', 42, { roman: false, alphabet: false, chinese: false })?.to.ch).toBe(2)
+    expect(findRangeInHeaderString('# I am the very model', 42, { roman: true, alphabet: true, chinese: false })?.to.ch).toBe(4)
+    expect(findRangeInHeaderString('# XV am the very model', 42, { roman: true, alphabet: true, chinese: false })?.to.ch).toBe(5)
+    expect(findRangeInHeaderString('# XV am the very model', 42, { roman: false, alphabet: true, chinese: false })?.to.ch).toBe(2)
   })
   test('right parens as separator', () => {
     expect(findRangeInHeaderString('# 4) Foo bar', 42, defaultSupportFlags)?.to.ch).toBe(5)
@@ -42,14 +42,16 @@ describe('heading prefix range finding', () => {
   })
   test('chinese numerals', () => {
     const flagsWithChinese: SupportFlags = { alphabet: true, roman: true, chinese: true }
-    expect(findRangeInHeaderString('# 一.二.三 - Foo bar', 42, flagsWithChinese)?.to.ch).toBe(12)
+    expect(findRangeInHeaderString('# 一.二.三 - Foo bar', 42, flagsWithChinese)?.to.ch).toBe(10)
     expect(findRangeInHeaderString('### 十一.二 - Title', 42, flagsWithChinese)?.to.ch).toBe(11)
+    expect(findRangeInHeaderString('## 二、Title', 42, flagsWithChinese)?.to.ch).toBe(5)
   })
 
   test('do not support chinese', () => {
-    expect(findRangeInHeaderString('# 一 am the very model', 42, { roman: false, alphabet: true, chinese: false })?.to.ch).toBe(4)
+    expect(findRangeInHeaderString('# 一 am the very model', 42, { roman: false, alphabet: true, chinese: false })?.to.ch).toBe(2)
+    expect(findRangeInHeaderString('# 一 am the very model', 42, { roman: true, alphabet: false, chinese: false })?.to.ch).toBe(2)
     expect(findRangeInHeaderString('# 一 am the very model', 42, { roman: false, alphabet: false, chinese: false })?.to.ch).toBe(2)
-    expect(findRangeInHeaderString('# 一 am the very model', 42, { roman: true, alphabet: true, chinese: true })?.to.ch).toBe(4)
+    expect(findRangeInHeaderString('# 一 am the very model', 42, { roman: true, alphabet: true, chinese: false })?.to.ch).toBe(2)
   })
 })
 

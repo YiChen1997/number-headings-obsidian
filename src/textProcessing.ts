@@ -19,17 +19,27 @@ export function createSupportFlagsFromSettings(styleLevel1: string, styleLevelOt
 // Get the regex for the header string, based on the support flags. The generated regex is used to find the range of the header prefix.
 // The regex is generated dynamically, because the regex is different depending on the support flags.
 function getRegexForHeaderString(flags: SupportFlags): RegExp {
-  const parts: string[] = ['[0-9]+']
-  if (flags.alphabet) parts.push('[A-Z]')
-  if (flags.roman) parts.push('[IVXLCDM]+')
-  if (flags.chinese) parts.push('[一二三四五六七八九十百千万亿〇零]+')
+  // 根据支持标志构建有效的编号模式列表
+  const validPatterns: string[] = ['[0-9]+']  // 阿拉伯数字总是支持
+  
+  if (flags.alphabet) validPatterns.push('[A-Z]')
+  if (flags.roman) validPatterns.push('[IVXLCDM]+')
+  if (flags.chinese) validPatterns.push('[一二三四五六七八九十百千万亿〇零]+')
 
-  const alternation = parts.join('|')
-  const repeated = `(${alternation}\.)*`
-  const finalToken = `(${alternation})?`
-
-  // Regex to match the heading prefix, including the space after the hash(es), but not the heading text
-  return new RegExp(`^\\s{0,4}#+( )?${repeated}${finalToken}( )?[)—:.-]?( )+`, 'g')
+  const patternAlternation = validPatterns.join('|')
+  // 构建完整的编号模式：支持多级编号（用点号分隔）
+  // 每个编号段后面可以有点号，形成层级结构
+  const numberingPattern = `(?:(${patternAlternation})\\.)*(?:${patternAlternation})`
+  
+  // 完整的标题前缀模式：
+  // - 0-4个空格
+  // - 一个或多个井号
+  // - 可选空格
+  // - 可选编号部分（可以是多级的）
+  // - 可选分隔符（括号、冒号等）
+  // - 至少一个空格（用于分隔编号和标题文本）
+  // - 以、结尾
+  return new RegExp(`^\\s{0,4}#+ ?(?:${numberingPattern})?( ?[)—:.\-]? +|[、])`, 'g')
 }
 
 // Find the range of the heading prefix, including the space after any numbering, but not the heading text
