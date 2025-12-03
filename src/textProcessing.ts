@@ -36,10 +36,10 @@ function getRegexForHeaderString(flags: SupportFlags): RegExp {
   // - 一个或多个井号
   // - 可选空格
   // - 可选编号部分（可以是多级的）
-  // - 可选空格
   // - 可选分隔符（括号、冒号等）
   // - 至少一个空格（用于分隔编号和标题文本）
-  return new RegExp(`^\\s{0,4}#+ ?(?:${numberingPattern})? ?[)—:.\-]? +`, 'g')
+  // - 以、结尾
+  return new RegExp(`^\\s{0,4}#+ ?(?:${numberingPattern})?( ?[)—:.\-]? +|[、])`, 'g')
 }
 
 // Find the range of the heading prefix, including the space after any numbering, but not the heading text

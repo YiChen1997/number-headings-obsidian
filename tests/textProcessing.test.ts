@@ -44,6 +44,7 @@ describe('heading prefix range finding', () => {
     const flagsWithChinese: SupportFlags = { alphabet: true, roman: true, chinese: true }
     expect(findRangeInHeaderString('# 一.二.三 - Foo bar', 42, flagsWithChinese)?.to.ch).toBe(10)
     expect(findRangeInHeaderString('### 十一.二 - Title', 42, flagsWithChinese)?.to.ch).toBe(11)
+    expect(findRangeInHeaderString('## 二、Title', 42, flagsWithChinese)?.to.ch).toBe(5)
   })
 
   test('do not support chinese', () => {
